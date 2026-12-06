@@ -1,5 +1,10 @@
 # Oneechan runtime
 
+> [!IMPORTANT]
+> This engine was originally developed by [leros1337](https://github.com/leros1337/oneechan-runtime)
+
+---
+
 The extension runtime of [Oneechan](https://github.com/leros1337/oneechan), an iOS manga reader. It
 runs unmodified Tachiyomi/Mihon extensions (Android APKs, or the JVM jars some repos publish) on the
 iPhone itself, with no server. Repo indexes are fetched, extensions downloaded, verified, converted
