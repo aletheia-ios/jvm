@@ -1,7 +1,8 @@
 # Eclipse OpenJ9 options for the embedded extension host. jvm-ios/package.sh bundles this file as
 # jre/lib/oneechan-jvm.options; EmbeddedRuntime.bundled() reads it and JNITransport fills in
-# ${dataDir}, ${cacheDir}, ${tmpDir} and ${javaHome}. One option per line; -Xmx, the class path,
-# java.home and the directories are added by JNITransport for every VM.
+# ${dataDir}, ${cacheDir}, ${tmpDir} and ${javaHome}. One option per line; the class path,
+# java.home and the directories are added by the app's VM start for every VM. The app sets the heap
+# ceiling (-Xmx), so this file must never set -Xmx or -Xsoftmx.
 #
 # Interpreter only: iOS forbids writable+executable memory, and the build links no JIT.
 -Xint
@@ -14,11 +15,13 @@
 -Xgcpolicy:gencon
 # Heap start, from -Xverbosegclog runs of the host: with OpenJ9's default 8 MB heap (2 MB nursery),
 # a launch-like workload ran about 10 global collections, some with compaction, in its first 2 s
-# while the tenured space grew. 32 MB of tenured space is committed but only touched as it fills;
-# the nursery starts at 8 MB and may grow to 16 MB (by default up to a quarter of -Xmx). Measured:
-# +5-7 MB footprint after start, about 5 MB less than the default under load. -Xms must stay at or
-# below the -Xmx that JNITransport passes (512 MB by default).
--Xms40m
+# while the tenured space grew. The heap now starts at 16 MB; the old 40 MB start committed tenured
+# space that was never touched. The nursery starts at 8 MB and may grow to 16 MB (by default up to
+# a quarter of -Xmx). Measured: in an embedded-host simulator run with boot plus one extension loaded
+# (rounds 3, 10 and 11), the median phys_footprint was 4.04, 5.04 and 8.33 MB lower than with -Xms40m
+# (one-sided exact rank p = 0.004, 0.009, 0.0003), and committed heap fell from 41-44 MB to 31-37 MB.
+# -Xms must stay at or below the -Xmx that the app passes (512 MB by default).
+-Xms16m
 -Xmns8m
 -Xmnx16m
 # Two GC threads, not one per CPU: about 30% less GC CPU time for the same collections (more threads
